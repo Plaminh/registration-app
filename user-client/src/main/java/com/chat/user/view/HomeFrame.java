@@ -66,9 +66,10 @@ public final class HomeFrame extends JPanel {
   }
 
   private void openRegistrationDialog() {
-    RegistrationDialog registrationDialog = new RegistrationDialog(socketClient);
-    // onRegistered is intentionally not wired in phase 5; phase 6 connects HomeFrame.
-    JDialog dialog = registrationDialog.createDialog(SwingUtilities.getWindowAncestor(this));
+    JDialog dialog =
+        new RegistrationDialog(socketClient)
+            .onRegistered(this::showRegisteredUser)
+            .createDialog(SwingUtilities.getWindowAncestor(this));
     dialog.setVisible(true);
   }
 }
