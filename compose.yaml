@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: registration-app-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+      POSTGRES_DB: ${POSTGRES_DB:?Required}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55433}:5432"
+    volumes:
+      - registration-app-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  db-init:
+    image: postgres:16-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:?Required}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Required}
+      PGDATABASE: ${POSTGRES_DB:?Required}
+    volumes:
+      - ./script:/sql:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        table_count=$$(psql -X -A -t -v ON_ERROR_STOP=1 -c \
+          "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'")
+        if [ "$$table_count" = "0" ]; then
+          echo "Initializing schema..."
+          if ! psql -X -v ON_ERROR_STOP=1 -f /sql/schema.sql; then
+            echo "Database schema creation failed." >&2
+            exit 1
+          fi
+        else
+          echo "Database public schema already contains $$table_count table(s); initialization skipped."
+        fi
+        echo "Database initialization step completed."
+    restart: "no"
+
+volumes:
+  registration-app-data:
+    name: registration-app-data

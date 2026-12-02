@@ -1,0 +1,8 @@
+# Server configuration: PostgreSQL connection and the chat server TCP port.
+# Never commit the real password.
+POSTGRES_HOST=localhost
+POSTGRES_PORT=55433
+POSTGRES_DB=registration_app
+POSTGRES_USER=registration_app
+POSTGRES_PASSWORD=change-me
+CHAT_SERVER_PORT=5051
