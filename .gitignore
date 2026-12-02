@@ -1,0 +1,11 @@
+target/
+.env
+server.properties
+client.properties
+*.log
+.idea/
+*.iml
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
